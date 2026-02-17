@@ -1,4 +1,3 @@
-//// src\services\mail\resend.provider.ts
 import { Resend } from "resend";
 import type { MailProvider, MailPayload } from "./index.js";
 
