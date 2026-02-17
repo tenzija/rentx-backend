@@ -41,7 +41,7 @@ export async function login(params: { email: string; password: string; userAgent
   if (!ok) throw new ApiError(401, "Invalid credentials");
 
   // You can require verified email for CLIENT role if you want:
-  // if (!user.emailVerified) throw new ApiError(403, "Email not verified");
+  if (!user.emailVerified) throw new ApiError(403, "Email not verified");
 
   const accessToken = signAccessToken({ user, secret: env.JWT_ACCESS_SECRET, ttlSeconds: env.ACCESS_TOKEN_TTL_SECONDS });
 
