@@ -29,6 +29,7 @@ const QuoteSchema = new mongoose.Schema(
 
     digest: { type: String, index: true, required: true }, // bytes32
     signature: { type: String, required: true },
+    itemsHash: { type: String, required: true },
 
     items: { type: [LineItemSchema], required: true },
 
