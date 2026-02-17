@@ -147,7 +147,7 @@ export async function forgotPassword(email: string) {
   user.passwordResetExpiresAt = new Date(Date.now() + 60 * 60 * 1000);
   await user.save();
 
-  const link = `${env.APP_URL}/reset-password?token=${raw}&email=${encodeURIComponent(user.email)}`;
+  const link = `${env.APP_URL}/auth/reset-password?token=${raw}&email=${encodeURIComponent(user.email)}`;
   const tpl = resetPasswordTemplate(link);
 
   await mailer.send({
