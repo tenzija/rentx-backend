@@ -41,6 +41,21 @@ export async function createQuote(params: {
   if (!ethers.isAddress(params.recipient)) throw new ApiError(400, "Invalid recipient");
   if (!ethers.isAddress(params.paymentToken)) throw new ApiError(400, "Invalid paymentToken");
 
+  const U32_MAX = 4_294_967_295n;
+  const U64_MAX = 18_446_744_073_709_551_615n;
+
+  function assertUInt32(n: number, field: string) {
+    if (!Number.isSafeInteger(n) || n <= 0) throw new ApiError(400, `${field} must be a positive int`);
+    if (BigInt(n) > U32_MAX) throw new ApiError(400, `${field} exceeds uint32`);
+  }
+
+  function assertUInt64(n: number, field: string) {
+    if (!Number.isSafeInteger(n) || n < 0) throw new ApiError(400, `${field} must be a non-negative int`);
+    // JS can’t safely represent > MAX_SAFE_INTEGER anyway; this guarantees BigInt(n) is faithful.
+    if (n > Number.MAX_SAFE_INTEGER) throw new ApiError(400, `${field} exceeds JS safe integer range`);
+    if (BigInt(n) > U64_MAX) throw new ApiError(400, `${field} exceeds uint64`);
+  }
+
   const lineItems: LineItem[] = [];
   const lineItemsForDb: any[] = [];
 
@@ -52,6 +67,10 @@ export async function createQuote(params: {
 
     const priceEntry = svc.pricing.find(p => p.paymentToken.toLowerCase() === params.paymentToken.toLowerCase());
     if (!priceEntry) throw new ApiError(400, `Service has no price for token ${params.paymentToken}`);
+
+    assertUInt32(reqItem.units, "units");
+    if (reqItem.start !== undefined) assertUInt64(reqItem.start, "start");
+    if (reqItem.end !== undefined) assertUInt64(reqItem.end, "end");
 
     const amountPerUnit = BigInt(priceEntry.amountPerUnit);
     const units = BigInt(reqItem.units);
@@ -138,7 +157,7 @@ export async function createQuote(params: {
     expiresAt,
   };
 
-  const { digest, signature } = await signQuote({
+  const { digest, signature, itemsHash } = await signQuote({
     wallet: quoteSignerWallet,
     chainId: BigInt(env.CHAIN_ID),
     verifyingContract: env.MARKETPLACE_ADDRESS,
@@ -155,6 +174,7 @@ export async function createQuote(params: {
     expiresAt: Number(q.expiresAt),
     digest,
     signature,
+    itemsHash,
     items: lineItemsForDb,
   });
 
@@ -162,6 +182,7 @@ export async function createQuote(params: {
     quoteId: quoteDoc._id.toString(),
     digest,
     signature,
+    itemsHash,
     quote: {
       payer: q.payer,
       recipient: q.recipient,
