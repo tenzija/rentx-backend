@@ -40,7 +40,7 @@ quotesRoutes.post(
 quotesRoutes.patch(
   "/offchain/:offchainRef",
   requireAuth,
-  requireRole("CLIENT", "ADMIN"),
+  requireRole("CLIENT", "ADMIN", "CUSTOMER"),
   validate(
     z.object({
       params: z.object({
