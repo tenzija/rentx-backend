@@ -194,3 +194,45 @@ export async function createQuote(params: {
     items: lineItemsForDb,
   };
 }
+
+export async function updateQuoteAndBookingByOffchainRef(params: {
+  offchainRef: string;
+  tokenId?: number;
+  status?: string;
+}) {
+  const offchainRef = params.offchainRef.toLowerCase();
+
+  const booking = await BookingModel.findOne({ offchainRef });
+  if (!booking) throw new ApiError(404, "Booking not found for offchainRef");
+
+  const update: { tokenId?: number; status?: string } = {};
+
+  if (params.tokenId !== undefined) update.tokenId = params.tokenId;
+  if (params.status !== undefined) update.status = params.status;
+
+  if (Object.keys(update).length === 0) {
+    throw new ApiError(400, "At least one updatable field is required");
+  }
+
+  const updatedBooking = await BookingModel.findOneAndUpdate(
+    { offchainRef },
+    { $set: update },
+    { new: true }
+  );
+
+  if (update.tokenId !== undefined) {
+    await QuoteModel.updateOne(
+      { "items.offchainRef": offchainRef },
+      {
+        $set: { "items.$[item].tokenId": update.tokenId },
+      },
+      {
+        arrayFilters: [{ "item.offchainRef": offchainRef }],
+      }
+    );
+  }
+
+  return {
+    booking: updatedBooking,
+  };
+}

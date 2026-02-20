@@ -11,6 +11,7 @@ const LineItemSchema = new mongoose.Schema(
     offchainRef: { type: String, required: true }, // bytes32
     metadataHash: { type: String, required: true }, // bytes32
     transferable: { type: Boolean, required: true },
+    tokenId: { type: Number, default: null },
     serviceId: { type: mongoose.Schema.Types.ObjectId, ref: "Service", required: true },
     bookingId: { type: String, required: true },
   },
