@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { validate } from "../middleware/validate.js";
+import { requireAuth, requireRole } from "../middleware/auth.js";
 import * as C from "../controllers/quotes.controller.js";
 
 export const quotesRoutes = Router();
@@ -34,4 +35,26 @@ quotesRoutes.post(
     })
   ),
   C.createQuote
+);
+
+quotesRoutes.patch(
+  "/offchain/:offchainRef",
+  requireAuth,
+  requireRole("CLIENT", "ADMIN"),
+  validate(
+    z.object({
+      params: z.object({
+        offchainRef: z.string().regex(/^0x[a-fA-F0-9]{64}$/),
+      }),
+      body: z
+        .object({
+          tokenId: z.number().int().positive().optional(),
+          status: z.string().min(1).optional(),
+        })
+        .refine(body => body.tokenId !== undefined || body.status !== undefined, {
+          message: "Provide at least one field to update",
+        }),
+    })
+  ),
+  C.updateQuoteAndBookingByOffchainRef
 );
