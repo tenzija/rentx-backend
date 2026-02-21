@@ -270,3 +270,12 @@ export async function updateQuoteAndBookingByOffchainRef(params: {
     booking: updatedBooking,
   };
 }
+
+export async function getBoughtBookingsByRecipient(recipient: string) {
+  if (!ethers.isAddress(recipient)) throw new ApiError(400, "Invalid recipient");
+
+  const normalized = recipient.toLowerCase();
+  const bookings = await BookingModel.find({ recipient: { $regex: `^${normalized}$`, $options: "i" } }).sort({ createdAt: -1 });
+
+  return { recipient: normalized, bookings };
+}
