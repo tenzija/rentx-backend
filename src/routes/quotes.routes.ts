@@ -58,3 +58,15 @@ quotesRoutes.patch(
   ),
   C.updateQuoteAndBookingByOffchainRef
 );
+
+quotesRoutes.get(
+  "/bookings/bought/:recipient",
+  validate(
+    z.object({
+      params: z.object({
+        recipient: z.string().regex(ADDRESS),
+      }),
+    })
+  ),
+  C.getBoughtBookingsByRecipient
+);
