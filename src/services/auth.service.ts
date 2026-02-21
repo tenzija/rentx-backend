@@ -106,6 +106,33 @@ export async function getUserFromRefreshToken(refreshTokenRaw: string) {
   return user;
 }
 
+export async function updateProfileByEmailAndRefreshToken(params: {
+  email: string;
+  refreshToken: string;
+  wallet_address?: string | null;
+}) {
+  const email = params.email.toLowerCase().trim();
+  const tokenHash = sha256(params.refreshToken);
+
+  const user = await UserModel.findOne({ email });
+  if (!user) throw new ApiError(401, "Invalid credentials");
+
+  const existing = await RefreshTokenModel.findOne({
+    userId: user._id,
+    tokenHash,
+    revokedAt: null,
+  });
+  if (!existing) throw new ApiError(401, "Invalid refresh token");
+  if (existing.expiresAt.getTime() < Date.now()) throw new ApiError(401, "Refresh token expired");
+
+  if (params.wallet_address !== undefined) {
+    user.wallet_address = params.wallet_address?.trim() || null;
+  }
+
+  await user.save();
+  return user;
+}
+
 export async function logout(refreshTokenRaw: string) {
   const tokenHash = sha256(refreshTokenRaw);
   await RefreshTokenModel.updateOne({ tokenHash, revokedAt: null }, { $set: { revokedAt: new Date() } });
