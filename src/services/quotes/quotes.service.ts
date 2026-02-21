@@ -251,7 +251,7 @@ export async function updateQuoteAndBookingByOffchainRef(params: {
   const updatedBooking = await BookingModel.findOneAndUpdate(
     { offchainRef },
     { $set: update },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (update.tokenId !== undefined) {
