@@ -46,7 +46,7 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
   res.json({
     accessToken,
     refreshExpiresAt,
-    user: { id: user._id, email: user.email, role: user.role, emailVerified: user.emailVerified },
+    user: { id: user._id, email: user.email, role: user.role, emailVerified: user.emailVerified, wallet_address: user.wallet_address },
   });
 });
 
@@ -62,7 +62,7 @@ export const refresh = asyncHandler(async (req: Request, res: Response) => {
 
   setRefreshCookie(res, newRefresh);
 
-  res.json({ accessToken, user: { id: user._id, email: user.email, role: user.role, emailVerified: user.emailVerified } });
+  res.json({ accessToken, user: { id: user._id, email: user.email, role: user.role, emailVerified: user.emailVerified, wallet_address: user.wallet_address } });
 });
 
 export const logout = asyncHandler(async (req: Request, res: Response) => {
@@ -79,7 +79,22 @@ export const me = asyncHandler(async (req: Request, res: Response) => {
   const user = await Auth.getUserFromRefreshToken(refreshToken);
 
   res.json({
-    user: { id: user._id, email: user.email, role: user.role, emailVerified: user.emailVerified },
+    user: { id: user._id, email: user.email, role: user.role, emailVerified: user.emailVerified, wallet_address: user.wallet_address },
+  });
+});
+
+export const updateProfile = asyncHandler(async (req: Request, res: Response) => {
+  const refreshToken = getRefreshTokenFromRequest(req);
+  if (!refreshToken) throw new ApiError(401, "Missing refresh token");
+
+  const user = await Auth.updateProfileByEmailAndRefreshToken({
+    email: req.body.email,
+    refreshToken,
+    wallet_address: req.body.wallet_address,
+  });
+
+  res.json({
+    user: { id: user._id, email: user.email, role: user.role, emailVerified: user.emailVerified, wallet_address: user.wallet_address },
   });
 });
 
