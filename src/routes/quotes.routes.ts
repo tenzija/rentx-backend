@@ -70,3 +70,15 @@ quotesRoutes.get(
   ),
   C.getBoughtBookingsByRecipient
 );
+
+quotesRoutes.get(
+  "/bookings/bought/provider/:provider",
+  validate(
+    z.object({
+      params: z.object({
+        provider: z.string().regex(ADDRESS),
+      }),
+    })
+  ),
+  C.getBoughtBookingsByProvider
+);
