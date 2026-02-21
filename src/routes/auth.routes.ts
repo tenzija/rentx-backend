@@ -18,6 +18,7 @@ authRoutes.post("/login", validate(z.object({ body: z.object({
 
 authRoutes.post("/refresh", C.refresh);
 authRoutes.post("/logout", C.logout);
+authRoutes.get("/me", C.me);
 
 authRoutes.get("/verify-email", C.verifyEmail);
 
