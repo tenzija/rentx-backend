@@ -83,21 +83,6 @@ export const me = asyncHandler(async (req: Request, res: Response) => {
   });
 });
 
-export const updateProfile = asyncHandler(async (req: Request, res: Response) => {
-  const refreshToken = getRefreshTokenFromRequest(req);
-  if (!refreshToken) throw new ApiError(401, "Missing refresh token");
-
-  const user = await Auth.updateProfileByEmailAndRefreshToken({
-    email: req.body.email,
-    refreshToken,
-    wallet_address: req.body.wallet_address,
-  });
-
-  res.json({
-    user: { id: user._id, email: user.email, role: user.role, emailVerified: user.emailVerified, wallet_address: user.wallet_address },
-  });
-});
-
 export const verifyEmail = asyncHandler(async (req: Request, res: Response) => {
   const email = String(req.query.email ?? "");
   const token = String(req.query.token ?? "");
