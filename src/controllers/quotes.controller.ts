@@ -16,3 +16,8 @@ export const updateQuoteAndBookingByOffchainRef = asyncHandler(async (req: Reque
 
   res.status(200).json(result);
 });
+
+export const getBoughtBookingsByRecipient = asyncHandler(async (req: Request, res: Response) => {
+  const result = await Quotes.getBoughtBookingsByRecipient(String(req.params.recipient));
+  res.status(200).json(result);
+});
