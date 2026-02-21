@@ -279,3 +279,14 @@ export async function getBoughtBookingsByRecipient(recipient: string) {
 
   return { recipient: normalized, bookings };
 }
+
+export async function getBoughtBookingsByProvider(providerAddress: string) {
+  if (!ethers.isAddress(providerAddress)) throw new ApiError(400, "Invalid provider");
+
+  const normalized = providerAddress.toLowerCase();
+  const bookings = await BookingModel.find({ provider: { $regex: `^${normalized}$`, $options: "i" } }).sort({
+    createdAt: -1,
+  });
+
+  return { provider: normalized, bookings };
+}
