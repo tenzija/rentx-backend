@@ -19,6 +19,10 @@ authRoutes.post("/login", validate(z.object({ body: z.object({
 authRoutes.post("/refresh", C.refresh);
 authRoutes.post("/logout", C.logout);
 authRoutes.get("/me", C.me);
+authRoutes.patch("/profile", validate(z.object({ body: z.object({
+  email: z.string().email(),
+  wallet_address: z.string().trim().min(1).nullable().optional(),
+}) })), C.updateProfile);
 
 authRoutes.get("/verify-email", C.verifyEmail);
 
