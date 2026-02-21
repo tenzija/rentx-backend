@@ -21,3 +21,8 @@ export const getBoughtBookingsByRecipient = asyncHandler(async (req: Request, re
   const result = await Quotes.getBoughtBookingsByRecipient(String(req.params.recipient));
   res.status(200).json(result);
 });
+
+export const getBoughtBookingsByProvider = asyncHandler(async (req: Request, res: Response) => {
+  const result = await Quotes.getBoughtBookingsByProvider(String(req.params.provider));
+  res.status(200).json(result);
+});
