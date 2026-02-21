@@ -83,6 +83,19 @@ export const me = asyncHandler(async (req: Request, res: Response) => {
   });
 });
 
+export const updateMe = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.auth) throw new ApiError(401, "Unauthorized");
+
+  const user = await Auth.updateProfileByUserId({
+    userId: req.auth.userId,
+    wallet_address: req.body.wallet_address,
+  });
+
+  res.json({
+    user: { id: user._id, email: user.email, role: user.role, emailVerified: user.emailVerified, wallet_address: user.wallet_address },
+  });
+});
+
 export const verifyEmail = asyncHandler(async (req: Request, res: Response) => {
   const email = String(req.query.email ?? "");
   const token = String(req.query.token ?? "");
