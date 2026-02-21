@@ -93,6 +93,19 @@ export async function refresh(refreshTokenRaw: string, userAgent?: string, ip?: 
   return { user, accessToken, refreshToken: refreshRaw, refreshExpiresAt: expiresAt };
 }
 
+export async function getUserFromRefreshToken(refreshTokenRaw: string) {
+  const tokenHash = sha256(refreshTokenRaw);
+
+  const existing = await RefreshTokenModel.findOne({ tokenHash, revokedAt: null });
+  if (!existing) throw new ApiError(401, "Invalid refresh token");
+  if (existing.expiresAt.getTime() < Date.now()) throw new ApiError(401, "Refresh token expired");
+
+  const user = await UserModel.findById(existing.userId);
+  if (!user) throw new ApiError(401, "Invalid refresh token");
+
+  return user;
+}
+
 export async function logout(refreshTokenRaw: string) {
   const tokenHash = sha256(refreshTokenRaw);
   await RefreshTokenModel.updateOne({ tokenHash, revokedAt: null }, { $set: { revokedAt: new Date() } });
