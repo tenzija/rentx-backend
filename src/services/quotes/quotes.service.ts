@@ -1,6 +1,6 @@
 import { ethers } from "ethers";
 import { loadEnv } from "../../config/env.js";
-import { quoteSignerWallet } from "../../config/chain.js";
+import { managerWallet, provider, quoteSignerWallet } from "../../config/chain.js";
 import { ApiError } from "../../utils/errors.js";
 import { randomToken } from "../../utils/crypto.js";
 import { ServiceModel } from "../../models/Service.js";
@@ -10,6 +10,18 @@ import { signQuote, type LineItem, type Quote } from "./eip712.js";
 import { v4 as uuidv4 } from "uuid";
 
 const env = loadEnv();
+
+const BOOKING_NFT_ABI = [
+  "function setStatus(uint256 tokenId, uint8 newStatus) external",
+] as const;
+
+const ONCHAIN_STATUS: Record<string, number> = {
+  PENDING: 0,
+  CONFIRMED: 1,
+  CANCELLED: 2,
+  FULFILLED: 3,
+  REFUNDED: 4,
+};
 
 function nowSeconds(): bigint {
   return BigInt(Math.floor(Date.now() / 1000));
@@ -214,10 +226,32 @@ export async function updateQuoteAndBookingByOffchainRef(params: {
     throw new ApiError(400, "At least one updatable field is required");
   }
 
+  if (update.status !== undefined) {
+    if (!managerWallet) {
+      throw new ApiError(500, "MANAGER_PRIVATE_KEY is not configured");
+    }
+
+    const normalizedStatus = update.status.toUpperCase();
+    const onchainStatus = ONCHAIN_STATUS[normalizedStatus];
+    if (onchainStatus === undefined) {
+      throw new ApiError(400, "Invalid status value for on-chain update");
+    }
+
+    const tokenIdForStatusUpdate = update.tokenId ?? booking.tokenId;
+    if (tokenIdForStatusUpdate === null || tokenIdForStatusUpdate === undefined) {
+      throw new ApiError(400, "tokenId is required to update on-chain status");
+    }
+
+    const bookingNft = new ethers.Contract(env.BOOKING_NFT_ADDRESS, BOOKING_NFT_ABI, managerWallet.connect(provider));
+    await bookingNft.setStatus(tokenIdForStatusUpdate, onchainStatus);
+
+    update.status = normalizedStatus;
+  }
+
   const updatedBooking = await BookingModel.findOneAndUpdate(
     { offchainRef },
     { $set: update },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (update.tokenId !== undefined) {
