@@ -8,6 +8,7 @@ const UserSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true },
     role: { type: String, enum: ["CLIENT", "CUSTOMER", "ADMIN"], default: "CUSTOMER", required: true },
     emailVerified: { type: Boolean, default: false },
+    wallet_address: { type: String, trim: true, default: null },
 
     emailVerifyTokenHash: { type: String, default: null },
     emailVerifyExpiresAt: { type: Date, default: null },
