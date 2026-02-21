@@ -3,6 +3,22 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import * as Auth from "../services/auth.service.js";
 import { ApiError } from "../utils/errors.js";
 
+function getRefreshTokenFromRequest(req: Request): string | null {
+  const fromCookie = req.cookies.refresh_token;
+  if (fromCookie) return fromCookie;
+
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader === "string") {
+    const [scheme, token] = authHeader.split(" ");
+    if (scheme?.toLowerCase() === "bearer" && token) return token;
+  }
+
+  const xRefreshToken = req.headers["x-refresh-token"];
+  if (typeof xRefreshToken === "string" && xRefreshToken) return xRefreshToken;
+
+  return null;
+}
+
 function setRefreshCookie(res: Response, token: string) {
   res.cookie("refresh_token", token, {
     httpOnly: true,
@@ -35,7 +51,7 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const refresh = asyncHandler(async (req: Request, res: Response) => {
-  const refreshToken = req.cookies.refresh_token;
+  const refreshToken = getRefreshTokenFromRequest(req);
   if (!refreshToken) throw new ApiError(401, "Missing refresh token");
 
   const { user, accessToken, refreshToken: newRefresh } = await Auth.refresh(
@@ -50,10 +66,21 @@ export const refresh = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const logout = asyncHandler(async (req: Request, res: Response) => {
-  const refreshToken = req.cookies.refresh_token;
+  const refreshToken = getRefreshTokenFromRequest(req);
   if (refreshToken) await Auth.logout(refreshToken);
   res.clearCookie("refresh_token", { path: "/api/auth" });
   res.status(204).send();
+});
+
+export const me = asyncHandler(async (req: Request, res: Response) => {
+  const refreshToken = getRefreshTokenFromRequest(req);
+  if (!refreshToken) throw new ApiError(401, "Missing refresh token");
+
+  const user = await Auth.getUserFromRefreshToken(refreshToken);
+
+  res.json({
+    user: { id: user._id, email: user.email, role: user.role, emailVerified: user.emailVerified },
+  });
 });
 
 export const verifyEmail = asyncHandler(async (req: Request, res: Response) => {
