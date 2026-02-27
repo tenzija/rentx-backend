@@ -116,6 +116,7 @@ All API routes are under:
 Main route groups:
 
 - `/api/auth`
+- `/api/waitlist`
 - `/api/services`
 - `/api/quotes`
 - `/api/metadata`
@@ -140,6 +141,10 @@ Main route groups:
 - `GET /api/services`
 - `GET /api/services/:id`
 - `POST /api/services` (auth + role: `CLIENT` or `ADMIN`)
+
+### Waitlist
+
+- `POST /api/waitlist/join` (public, rate-limited: 1 request per hour per email)
 
 ### Quotes and Bookings
 
