@@ -16,9 +16,8 @@ export function makeResendProvider(apiKey: string, from: string): MailProvider {
 
   return {
     async send(payload: MailPayload) {
-      // const to = payload.to?.trim();
-      // if (!to) throw new Error("MailPayload.to is required");
-      const to = 'realchainx@gmail.com' // for testing purposes
+      const to = payload.to?.trim();
+      if (!to) throw new Error("MailPayload.to is required");
 
       const { data, error } = await resend.emails.send({
         from: fromNorm,
