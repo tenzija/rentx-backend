@@ -119,6 +119,7 @@ Main route groups:
 - `/api/waitlist`
 - `/api/services`
 - `/api/quotes`
+- `/api/refunds`
 - `/api/metadata`
 
 ## Route Summary
@@ -156,6 +157,13 @@ Main route groups:
 ### Metadata
 
 - `GET /api/metadata/:tokenId`
+
+### Refunds
+
+- `POST /api/refunds/requests` (auth + role: `CUSTOMER`)
+- `GET /api/refunds/requests/me` (auth + role: `CUSTOMER`)
+- `GET /api/refunds/requests` (auth + role: `ADMIN`)
+- `PATCH /api/refunds/requests/:id/decision` (auth + role: `ADMIN`)
 
 ## Auth Behavior
 

@@ -42,6 +42,13 @@ This directory contains the Express API implementation.
 - Supports offchainRef-based updates for `tokenId`/`status`
 - On status update, optionally calls `bookingNFT.setStatus(...)` using `MANAGER_PRIVATE_KEY`
 
+### Refunds (`services/refunds.service.ts`)
+
+- Allows `CUSTOMER` users to request refunds for their own bookings
+- Prevents duplicate pending refund requests for the same booking
+- Allows `ADMIN` users to approve/reject requests with decision notes
+- Marks booking as `REFUNDED` when request is approved
+
 ### Metadata (`controllers/metadata.controller.ts`)
 
 - Exposes NFT metadata JSON by `tokenId`
