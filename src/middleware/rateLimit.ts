@@ -1,4 +1,4 @@
-import rateLimit from "express-rate-limit";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import type { Request } from "express";
 
 function getWaitlistKey(req: Request): string {
@@ -7,7 +7,8 @@ function getWaitlistKey(req: Request): string {
     return `waitlist:${email.trim().toLowerCase()}`;
   }
 
-  return `waitlist:ip:${req.ip}`;
+  const ip = req.ip ?? req.socket.remoteAddress ?? "0.0.0.0";
+  return `waitlist:ip:${ipKeyGenerator(ip)}`;
 }
 
 export const waitlistJoinLimiter = rateLimit({
