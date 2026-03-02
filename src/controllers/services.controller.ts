@@ -34,8 +34,56 @@ export const listServices = asyncHandler(async (req: Request, res: Response) => 
   res.json({ items: services });
 });
 
+export const listMyServices = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.auth) throw new ApiError(401, "Unauthorized");
+
+  const services = await ServiceModel.find({ createdBy: req.auth.userId }).sort({ createdAt: -1 }).limit(100);
+  res.json({ items: services });
+});
+
 export const getService = asyncHandler(async (req: Request, res: Response) => {
   const svc = await ServiceModel.findById(req.params.id);
   if (!svc) throw new ApiError(404, "Not found");
   res.json(svc);
+});
+
+export const updateService = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.auth) throw new ApiError(401, "Unauthorized");
+
+  const svc = await ServiceModel.findById(req.params.id);
+  if (!svc) throw new ApiError(404, "Not found");
+
+  const isOwner = svc.createdBy.toString() === req.auth.userId;
+  const isAdmin = req.auth.role === "ADMIN";
+  if (!isOwner && !isAdmin) throw new ApiError(403, "Forbidden");
+
+  const { serviceType, title, description, providerAddress, pricing, published } = req.body;
+
+  if (providerAddress !== undefined && !ethers.isAddress(providerAddress)) {
+    throw new ApiError(400, "Invalid providerAddress");
+  }
+
+  if (serviceType !== undefined) svc.serviceType = serviceType;
+  if (title !== undefined) svc.title = title;
+  if (description !== undefined) svc.description = description;
+  if (providerAddress !== undefined) svc.providerAddress = providerAddress;
+  if (pricing !== undefined) svc.pricing = pricing;
+  if (published !== undefined) svc.published = published;
+
+  await svc.save();
+  res.json(svc);
+});
+
+export const deleteService = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.auth) throw new ApiError(401, "Unauthorized");
+
+  const svc = await ServiceModel.findById(req.params.id);
+  if (!svc) throw new ApiError(404, "Not found");
+
+  const isOwner = svc.createdBy.toString() === req.auth.userId;
+  const isAdmin = req.auth.role === "ADMIN";
+  if (!isOwner && !isAdmin) throw new ApiError(403, "Forbidden");
+
+  await svc.deleteOne();
+  res.status(204).send();
 });
