@@ -30,6 +30,14 @@ const EnvSchema = z.object({
   MANAGER_PRIVATE_KEY: z.string().regex(/^0x[a-fA-F0-9]{64}$/).optional(),
 
   METADATA_BASE_URL: z.string().url(),
+
+  R2_S3_ENDPOINT: z.string().url().optional(),
+  R2_BUCKET: z.string().min(3).optional(),
+  R2_ACCESS_KEY_ID: z.string().min(3).optional(),
+  R2_SECRET_ACCESS_KEY: z.string().min(8).optional(),
+  R2_PUBLIC_BASE_URL: z.string().url().optional(),
+  R2_REGION: z.string().default("auto"),
+  R2_PRESIGN_TTL_SECONDS: z.coerce.number().default(900),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

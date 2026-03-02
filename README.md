@@ -101,6 +101,16 @@ See `.env.example` for all values. Core variables:
 - `MANAGER_PRIVATE_KEY` (optional; required for on-chain status updates)
 - `METADATA_BASE_URL`
 
+### Cloudflare R2 (Service Images)
+
+- `R2_S3_ENDPOINT` (for example `https://<account_id>.r2.cloudflarestorage.com`)
+- `R2_BUCKET`
+- `R2_ACCESS_KEY_ID`
+- `R2_SECRET_ACCESS_KEY`
+- `R2_PUBLIC_BASE_URL` (public bucket/custom domain base URL)
+- `R2_REGION` (default `auto`)
+- `R2_PRESIGN_TTL_SECONDS` (default `900`)
+
 ## Available Scripts
 
 - `npm run dev` start API with `tsx watch`
@@ -141,7 +151,13 @@ Main route groups:
 
 - `GET /api/services`
 - `GET /api/services/:id`
+- `POST /api/services/uploads/presign` (auth + role: `CLIENT` or `ADMIN`)
+  - Content type: `application/json`
+  - Body: `{ "contentType": "image/jpeg" | "image/png" | "image/webp" }`
+  - Returns a short-lived `uploadUrl` for direct browser upload to R2 and a `publicUrl`
 - `POST /api/services` (auth + role: `CLIENT` or `ADMIN`)
+  - Content type: `application/json`
+  - `images` must be an array of uploaded public URLs (max 8)
 
 ### Waitlist
 

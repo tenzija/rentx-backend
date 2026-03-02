@@ -3,12 +3,25 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/errors.js";
 import { ServiceModel } from "../models/Service.js";
 import { ethers } from "ethers";
+import { createServiceImageUploadPresign, isValidServiceImageUrl } from "../services/storage/r2.service.js";
+
+export const createServiceImageUploadUrl = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.auth) throw new ApiError(401, "Unauthorized");
+
+  const { contentType } = req.body;
+  const presigned = createServiceImageUploadPresign({ contentType, keyPrefix: "services" });
+  res.status(201).json(presigned);
+});
 
 export const createService = asyncHandler(async (req: Request, res: Response) => {
   if (!req.auth) throw new ApiError(401, "Unauthorized");
   const { serviceType, title, description, providerAddress, pricing, published } = req.body;
+  const images = Array.isArray(req.body.images) ? req.body.images : [];
 
   if (!ethers.isAddress(providerAddress)) throw new ApiError(400, "Invalid providerAddress");
+  if (images.some((url: string) => !isValidServiceImageUrl(url))) {
+    throw new ApiError(400, "Invalid image URL. Use presigned uploads endpoint.");
+  }
 
   const created = await ServiceModel.create({
     createdBy: req.auth.userId,
@@ -18,7 +31,7 @@ export const createService = asyncHandler(async (req: Request, res: Response) =>
     providerAddress,
     pricing,
     published: Boolean(published),
-    images: [],
+    images,
   });
 
   res.status(201).json(created);

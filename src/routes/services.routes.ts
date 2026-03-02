@@ -14,22 +14,38 @@ const pricingItemSchema = z.object({
   amountPerUnit: z.string().regex(/^\d+$/),
 });
 
+const allowedImageContentTypes = ["image/jpeg", "image/png", "image/webp"] as const;
+
+const createServiceBodySchema = z.object({
+  serviceType: z.coerce.number().int().min(0).max(4),
+  title: z.string().min(3),
+  description: z.string().min(10),
+  providerAddress: z.string().regex(ADDRESS),
+  pricing: z.array(pricingItemSchema).min(1),
+  published: z.boolean().optional(),
+  images: z.array(z.string().url()).max(8).default([]),
+});
+
+const createUploadUrlBodySchema = z.object({
+  contentType: z.enum(allowedImageContentTypes),
+});
+
 servicesRoutes.get("/", C.listServices);
 servicesRoutes.get("/me", requireAuth, requireRole("CLIENT", "ADMIN"), C.listMyServices);
 servicesRoutes.get("/:id", C.getService);
+servicesRoutes.post(
+  "/uploads/presign",
+  requireAuth,
+  requireRole("CLIENT", "ADMIN"),
+  validate(z.object({ body: createUploadUrlBodySchema })),
+  C.createServiceImageUploadUrl
+);
 
 servicesRoutes.post(
   "/",
   requireAuth,
   requireRole("CLIENT", "ADMIN"),
-  validate(z.object({ body: z.object({
-    serviceType: z.number().int().min(0).max(4),
-    title: z.string().min(3),
-    description: z.string().min(10),
-    providerAddress: z.string().regex(ADDRESS),
-    pricing: z.array(pricingItemSchema).min(1),
-    published: z.boolean().optional(),
-  }) })),
+  validate(z.object({ body: createServiceBodySchema })),
   C.createService
 );
 
