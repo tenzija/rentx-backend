@@ -11,14 +11,15 @@ import {
 
 function toSignedImageResponse(input: any) {
   const service = typeof input.toObject === "function" ? input.toObject() : input;
-  const rawImages = Array.isArray(service.images) ? service.images : [];
+  const rawImages: string[] = Array.isArray(service.images) ? service.images : [];
 
   const imageKeys = rawImages
     .map((value: string) => normalizeServiceImageKey(value))
     .filter((value: string | null): value is string => Boolean(value));
 
-  const images = imageKeys.map((key: string) => createServiceImageViewPresign({ key }).viewUrl);
-  return { ...service, imageKeys, images };
+  const imageViews = imageKeys.map((key: string) => createServiceImageViewPresign({ key }));
+  const images = imageViews.map((item: { viewUrl: string }) => item.viewUrl);
+  return { ...service, imageKeys, images, imageViews };
 }
 
 function getImageKeysFromBody(body: any): string[] {
@@ -41,6 +42,21 @@ export const createServiceImageUploadUrl = asyncHandler(async (req: Request, res
   const { contentType } = req.body;
   const presigned = createServiceImageUploadPresign({ contentType, keyPrefix: "services" });
   res.status(201).json(presigned);
+});
+
+export const refreshServiceImageViewUrls = asyncHandler(async (req: Request, res: Response) => {
+  const keys: string[] = Array.isArray(req.body.imageKeys) ? req.body.imageKeys : [];
+  const expiresInSeconds = typeof req.body.expiresInSeconds === "number" ? req.body.expiresInSeconds : undefined;
+
+  const normalizedKeys = keys.map((ref: string) => {
+    const key = normalizeServiceImageKey(ref);
+    if (!key) throw new ApiError(400, "Invalid image key");
+    return key;
+  });
+
+  const dedupedKeys: string[] = Array.from(new Set(normalizedKeys));
+  const items = dedupedKeys.map((key: string) => createServiceImageViewPresign({ key, expiresInSeconds }));
+  res.json({ items });
 });
 
 export const createService = asyncHandler(async (req: Request, res: Response) => {

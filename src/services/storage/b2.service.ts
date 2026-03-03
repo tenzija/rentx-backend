@@ -179,6 +179,7 @@ function createObjectPresignedUrl(params: {
   return {
     url: `${endpoint}${canonicalUri}?${signedQuery}`,
     expiresInSeconds: expiresSeconds,
+    expiresAt: new Date(now.getTime() + expiresSeconds * 1000).toISOString(),
     key: objectKey,
   };
 }
@@ -203,6 +204,7 @@ export function createServiceImageUploadPresign(params: {
       "Content-Type": params.contentType,
     },
     expiresInSeconds: presigned.expiresInSeconds,
+    expiresAt: presigned.expiresAt,
   };
 }
 
@@ -220,6 +222,7 @@ export function createServiceImageViewPresign(params: {
     key: presigned.key,
     viewUrl: presigned.url,
     expiresInSeconds: presigned.expiresInSeconds,
+    expiresAt: presigned.expiresAt,
     method: "GET" as const,
   };
 }

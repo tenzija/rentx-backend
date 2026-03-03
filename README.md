@@ -155,10 +155,17 @@ Main route groups:
   - Content type: `application/json`
   - Body: `{ "contentType": "image/jpeg" | "image/png" | "image/webp" }`
   - Returns a short-lived `uploadUrl` for direct browser upload to Backblaze B2 and an object `key`
+- `POST /api/services/images/view-urls` (public)
+  - Content type: `application/json`
+  - Body: `{ "imageKeys": ["services/....jpg"], "expiresInSeconds"?: 60..3600 }`
+  - Returns fresh signed GET URLs for only the provided keys (for selective URL refresh in UI)
 - `POST /api/services` (auth + role: `CLIENT` or `ADMIN`)
   - Content type: `application/json`
   - Send `imageKeys` (preferred) or `images` as array of uploaded object keys (max 8)
-  - Service read endpoints return `images` as signed short-lived GET URLs and `imageKeys` as stored object keys
+  - Service read endpoints return:
+    - `imageKeys`: stored object keys
+    - `images`: signed URL array
+    - `imageViews`: signed URL entries with `key`, `viewUrl`, `expiresInSeconds`, `expiresAt`
 
 ### Waitlist
 
@@ -198,6 +205,46 @@ Login requires verified email.
 ```bash
 npm run build
 npm start
+```
+
+## Frontend Guide (Next.js 16.1.6)
+
+Use this flow with private buckets:
+
+1. Upload flow for creators:
+   - Call `POST /api/services/uploads/presign` with `{ contentType }`.
+   - Upload file via `PUT` to `uploadUrl` with provided headers.
+   - Save returned `key`.
+   - Create/update service with `imageKeys`.
+2. Display flow for marketplace pages:
+   - Call `GET /api/services` or `GET /api/services/:id`.
+   - Render `images` immediately.
+   - Keep `imageKeys` to refresh URLs later.
+3. Selective refresh flow:
+   - Before TTL expiry (or on `<img>` load failure), call:
+     - `POST /api/services/images/view-urls` with the current `imageKeys`.
+   - Replace only expired image URLs in component state.
+
+Client refresh strategy:
+
+- Use `expiresAt` from `imageViews` (or response from `/images/view-urls`) to schedule refresh ~60s before expiry.
+- If any image fails to load with `403/401`, trigger one immediate refresh call for that key.
+- Keep the refresh endpoint call batched by service/list page to reduce request count.
+
+Example response shape from `/api/services/images/view-urls`:
+
+```json
+{
+  "items": [
+    {
+      "key": "services/1700000000000-uuid.jpg",
+      "viewUrl": "https://s3.us-east-005.backblazeb2.com/...",
+      "expiresInSeconds": 900,
+      "expiresAt": "2026-03-03T11:15:00.000Z",
+      "method": "GET"
+    }
+  ]
+}
 ```
 
 ## Notes

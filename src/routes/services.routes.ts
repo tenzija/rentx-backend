@@ -32,6 +32,11 @@ const createUploadUrlBodySchema = z.object({
   contentType: z.enum(allowedImageContentTypes),
 });
 
+const refreshViewUrlsBodySchema = z.object({
+  imageKeys: z.array(imageRefSchema).min(1).max(50),
+  expiresInSeconds: z.coerce.number().int().min(60).max(3600).optional(),
+});
+
 servicesRoutes.get("/", C.listServices);
 servicesRoutes.get("/me", requireAuth, requireRole("CLIENT", "ADMIN"), C.listMyServices);
 servicesRoutes.get("/:id", C.getService);
@@ -41,6 +46,11 @@ servicesRoutes.post(
   requireRole("CLIENT", "ADMIN"),
   validate(z.object({ body: createUploadUrlBodySchema })),
   C.createServiceImageUploadUrl
+);
+servicesRoutes.post(
+  "/images/view-urls",
+  validate(z.object({ body: refreshViewUrlsBodySchema })),
+  C.refreshServiceImageViewUrls
 );
 
 servicesRoutes.post(
