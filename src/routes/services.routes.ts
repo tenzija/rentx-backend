@@ -15,6 +15,7 @@ const pricingItemSchema = z.object({
 });
 
 const allowedImageContentTypes = ["image/jpeg", "image/png", "image/webp"] as const;
+const imageRefSchema = z.string().min(1).max(2048);
 
 const createServiceBodySchema = z.object({
   serviceType: z.coerce.number().int().min(0).max(4),
@@ -23,7 +24,8 @@ const createServiceBodySchema = z.object({
   providerAddress: z.string().regex(ADDRESS),
   pricing: z.array(pricingItemSchema).min(1),
   published: z.boolean().optional(),
-  images: z.array(z.string().url()).max(8).default([]),
+  imageKeys: z.array(imageRefSchema).max(8).optional(),
+  images: z.array(imageRefSchema).max(8).optional(),
 });
 
 const createUploadUrlBodySchema = z.object({
@@ -64,6 +66,8 @@ servicesRoutes.patch(
       providerAddress: z.string().regex(ADDRESS).optional(),
       pricing: z.array(pricingItemSchema).min(1).optional(),
       published: z.boolean().optional(),
+      imageKeys: z.array(imageRefSchema).max(8).optional(),
+      images: z.array(imageRefSchema).max(8).optional(),
     }).refine(body => Object.values(body).some(value => value !== undefined), {
       message: "Provide at least one field to update",
     }),

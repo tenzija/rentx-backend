@@ -44,7 +44,6 @@ function ensureB2Config() {
     ["B2_BUCKET", env.B2_BUCKET],
     ["B2_KEY_ID", env.B2_KEY_ID],
     ["B2_APPLICATION_KEY", env.B2_APPLICATION_KEY],
-    ["B2_PUBLIC_BASE_URL", env.B2_PUBLIC_BASE_URL],
   ].filter(([, value]) => !value).map(([name]) => name);
 
   if (missing.length > 0) {
@@ -97,18 +96,40 @@ function ensureAllowedContentType(contentType: string) {
   }
 }
 
-export function isValidServiceImageUrl(urlString: string): boolean {
-  if (!env.B2_PUBLIC_BASE_URL) return false;
-  const base = trimTrailingSlash(env.B2_PUBLIC_BASE_URL);
-  return urlString.startsWith(`${base}/services/`);
+export function normalizeServiceImageKey(imageRef: string): string | null {
+  const raw = imageRef.trim();
+  if (!raw) return null;
+
+  let keyCandidate = raw;
+  if (/^https?:\/\//i.test(raw)) {
+    try {
+      const parsed = new URL(raw);
+      const path = decodeURIComponent(parsed.pathname || "");
+      const fileBucketPrefix = `/file/${env.B2_BUCKET}/`;
+      keyCandidate = path.startsWith(fileBucketPrefix)
+        ? path.slice(fileBucketPrefix.length)
+        : path.replace(/^\/+/, "");
+    } catch {
+      return null;
+    }
+  }
+
+  const normalized = keyCandidate.replace(/^\/+|\/+$/g, "");
+  if (!normalized.startsWith("services/")) return null;
+  if (normalized.includes("..")) return null;
+  if (!/\.(jpg|jpeg|png|webp)$/i.test(normalized)) return null;
+  return normalized;
 }
 
-export function createServiceImageUploadPresign(params: {
-  contentType: string;
-  keyPrefix?: string;
+function createObjectPresignedUrl(params: {
+  method: "PUT" | "GET";
+  objectKey: string;
+  expiresInSeconds?: number;
 }) {
   ensureB2Config();
-  ensureAllowedContentType(params.contentType);
+
+  const objectKey = normalizeServiceImageKey(params.objectKey);
+  if (!objectKey) throw new ApiError(400, "Invalid image key");
 
   const now = new Date();
   const { amzDate, dateStamp } = toAmzDate(now);
@@ -118,11 +139,9 @@ export function createServiceImageUploadPresign(params: {
   const host = endpointUrl.host;
   const region = resolveB2Region(host);
 
-  const prefix = params.keyPrefix?.trim().replace(/^\/+|\/+$/g, "") || "services";
-  const objectKey = `${prefix}/${Date.now()}-${uuidv4()}${extensionForContentType(params.contentType)}`;
-
   const canonicalUri = `/${encodePath(env.B2_BUCKET!)}/${encodePath(objectKey)}`;
-  const expiresSeconds = Math.min(Math.max(env.B2_PRESIGN_TTL_SECONDS, 60), 3600);
+  const rawExpires = params.expiresInSeconds ?? env.B2_PRESIGN_TTL_SECONDS;
+  const expiresSeconds = Math.min(Math.max(rawExpires, 60), 3600);
   const credentialScope = `${dateStamp}/${region}/s3/aws4_request`;
 
   const queryParams: Record<string, string> = {
@@ -138,7 +157,7 @@ export function createServiceImageUploadPresign(params: {
   const signedHeaders = "host";
   const payloadHash = "UNSIGNED-PAYLOAD";
   const canonicalRequest = [
-    "PUT",
+    params.method,
     canonicalUri,
     canonicalQueryString,
     canonicalHeaders,
@@ -158,14 +177,50 @@ export function createServiceImageUploadPresign(params: {
   const signedQuery = `${canonicalQueryString}&X-Amz-Signature=${signature}`;
 
   return {
+    url: `${endpoint}${canonicalUri}?${signedQuery}`,
+    expiresInSeconds: expiresSeconds,
     key: objectKey,
-    uploadUrl: `${endpoint}${canonicalUri}?${signedQuery}`,
-    publicUrl: `${trimTrailingSlash(env.B2_PUBLIC_BASE_URL!)}/${objectKey}`,
+  };
+}
+
+export function createServiceImageUploadPresign(params: {
+  contentType: string;
+  keyPrefix?: string;
+}) {
+  ensureAllowedContentType(params.contentType);
+
+  const prefix = params.keyPrefix?.trim().replace(/^\/+|\/+$/g, "") || "services";
+  const objectKey = `${prefix}/${Date.now()}-${uuidv4()}${extensionForContentType(params.contentType)}`;
+  const presigned = createObjectPresignedUrl({ method: "PUT", objectKey });
+  const publicBaseUrl = env.B2_PUBLIC_BASE_URL ? trimTrailingSlash(env.B2_PUBLIC_BASE_URL) : null;
+
+  return {
+    key: presigned.key,
+    uploadUrl: presigned.url,
+    publicUrl: publicBaseUrl ? `${publicBaseUrl}/${presigned.key}` : null,
     method: "PUT" as const,
     requiredHeaders: {
       "Content-Type": params.contentType,
     },
-    expiresInSeconds: expiresSeconds,
+    expiresInSeconds: presigned.expiresInSeconds,
+  };
+}
+
+export function createServiceImageViewPresign(params: {
+  key: string;
+  expiresInSeconds?: number;
+}) {
+  const presigned = createObjectPresignedUrl({
+    method: "GET",
+    objectKey: params.key,
+    expiresInSeconds: params.expiresInSeconds,
+  });
+
+  return {
+    key: presigned.key,
+    viewUrl: presigned.url,
+    expiresInSeconds: presigned.expiresInSeconds,
+    method: "GET" as const,
   };
 }
 

@@ -107,7 +107,7 @@ See `.env.example` for all values. Core variables:
 - `B2_BUCKET`
 - `B2_KEY_ID`
 - `B2_APPLICATION_KEY`
-- `B2_PUBLIC_BASE_URL` (public bucket/custom domain base URL)
+- `B2_PUBLIC_BASE_URL` (optional; only for public bucket/custom domain URL generation)
 - `B2_REGION` (optional; inferred from endpoint when omitted)
 - `B2_PRESIGN_TTL_SECONDS` (default `900`)
 
@@ -154,10 +154,11 @@ Main route groups:
 - `POST /api/services/uploads/presign` (auth + role: `CLIENT` or `ADMIN`)
   - Content type: `application/json`
   - Body: `{ "contentType": "image/jpeg" | "image/png" | "image/webp" }`
-  - Returns a short-lived `uploadUrl` for direct browser upload to Backblaze B2 and a `publicUrl`
+  - Returns a short-lived `uploadUrl` for direct browser upload to Backblaze B2 and an object `key`
 - `POST /api/services` (auth + role: `CLIENT` or `ADMIN`)
   - Content type: `application/json`
-  - `images` must be an array of uploaded public URLs (max 8)
+  - Send `imageKeys` (preferred) or `images` as array of uploaded object keys (max 8)
+  - Service read endpoints return `images` as signed short-lived GET URLs and `imageKeys` as stored object keys
 
 ### Waitlist
 

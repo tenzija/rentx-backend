@@ -3,7 +3,37 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/errors.js";
 import { ServiceModel } from "../models/Service.js";
 import { ethers } from "ethers";
-import { createServiceImageUploadPresign, isValidServiceImageUrl } from "../services/storage/b2.service.js";
+import {
+  createServiceImageUploadPresign,
+  createServiceImageViewPresign,
+  normalizeServiceImageKey,
+} from "../services/storage/b2.service.js";
+
+function toSignedImageResponse(input: any) {
+  const service = typeof input.toObject === "function" ? input.toObject() : input;
+  const rawImages = Array.isArray(service.images) ? service.images : [];
+
+  const imageKeys = rawImages
+    .map((value: string) => normalizeServiceImageKey(value))
+    .filter((value: string | null): value is string => Boolean(value));
+
+  const images = imageKeys.map((key: string) => createServiceImageViewPresign({ key }).viewUrl);
+  return { ...service, imageKeys, images };
+}
+
+function getImageKeysFromBody(body: any): string[] {
+  const refs = Array.isArray(body.imageKeys)
+    ? body.imageKeys
+    : Array.isArray(body.images)
+      ? body.images
+      : [];
+
+  return refs.map((ref: string) => {
+    const key = normalizeServiceImageKey(ref);
+    if (!key) throw new ApiError(400, "Invalid image reference. Use upload presign endpoint key.");
+    return key;
+  });
+}
 
 export const createServiceImageUploadUrl = asyncHandler(async (req: Request, res: Response) => {
   if (!req.auth) throw new ApiError(401, "Unauthorized");
@@ -16,12 +46,9 @@ export const createServiceImageUploadUrl = asyncHandler(async (req: Request, res
 export const createService = asyncHandler(async (req: Request, res: Response) => {
   if (!req.auth) throw new ApiError(401, "Unauthorized");
   const { serviceType, title, description, providerAddress, pricing, published } = req.body;
-  const images = Array.isArray(req.body.images) ? req.body.images : [];
+  const imageKeys = getImageKeysFromBody(req.body);
 
   if (!ethers.isAddress(providerAddress)) throw new ApiError(400, "Invalid providerAddress");
-  if (images.some((url: string) => !isValidServiceImageUrl(url))) {
-    throw new ApiError(400, "Invalid image URL. Use presigned uploads endpoint.");
-  }
 
   const created = await ServiceModel.create({
     createdBy: req.auth.userId,
@@ -31,10 +58,10 @@ export const createService = asyncHandler(async (req: Request, res: Response) =>
     providerAddress,
     pricing,
     published: Boolean(published),
-    images,
+    images: imageKeys,
   });
 
-  res.status(201).json(created);
+  res.status(201).json(toSignedImageResponse(created));
 });
 
 export const listServices = asyncHandler(async (req: Request, res: Response) => {
@@ -44,20 +71,20 @@ export const listServices = asyncHandler(async (req: Request, res: Response) => 
   if (serviceType !== undefined) filter.serviceType = Number(serviceType);
 
   const services = await ServiceModel.find(filter).sort({ createdAt: -1 }).limit(50);
-  res.json({ items: services });
+  res.json({ items: services.map(toSignedImageResponse) });
 });
 
 export const listMyServices = asyncHandler(async (req: Request, res: Response) => {
   if (!req.auth) throw new ApiError(401, "Unauthorized");
 
   const services = await ServiceModel.find({ createdBy: req.auth.userId }).sort({ createdAt: -1 }).limit(100);
-  res.json({ items: services });
+  res.json({ items: services.map(toSignedImageResponse) });
 });
 
 export const getService = asyncHandler(async (req: Request, res: Response) => {
   const svc = await ServiceModel.findById(req.params.id);
   if (!svc) throw new ApiError(404, "Not found");
-  res.json(svc);
+  res.json(toSignedImageResponse(svc));
 });
 
 export const updateService = asyncHandler(async (req: Request, res: Response) => {
@@ -82,9 +109,12 @@ export const updateService = asyncHandler(async (req: Request, res: Response) =>
   if (providerAddress !== undefined) svc.providerAddress = providerAddress;
   if (pricing !== undefined) svc.pricing = pricing;
   if (published !== undefined) svc.published = published;
+  if (req.body.imageKeys !== undefined || req.body.images !== undefined) {
+    svc.images = getImageKeysFromBody(req.body);
+  }
 
   await svc.save();
-  res.json(svc);
+  res.json(toSignedImageResponse(svc));
 });
 
 export const deleteService = asyncHandler(async (req: Request, res: Response) => {
