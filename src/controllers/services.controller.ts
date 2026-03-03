@@ -3,7 +3,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/errors.js";
 import { ServiceModel } from "../models/Service.js";
 import { ethers } from "ethers";
-import { createServiceImageUploadPresign, isValidServiceImageUrl } from "../services/storage/r2.service.js";
+import { createServiceImageUploadPresign, isValidServiceImageUrl } from "../services/storage/b2.service.js";
 
 export const createServiceImageUploadUrl = asyncHandler(async (req: Request, res: Response) => {
   if (!req.auth) throw new ApiError(401, "Unauthorized");

@@ -31,13 +31,13 @@ const EnvSchema = z.object({
 
   METADATA_BASE_URL: z.string().url(),
 
-  R2_S3_ENDPOINT: z.string().url().optional(),
-  R2_BUCKET: z.string().min(3).optional(),
-  R2_ACCESS_KEY_ID: z.string().min(3).optional(),
-  R2_SECRET_ACCESS_KEY: z.string().min(8).optional(),
-  R2_PUBLIC_BASE_URL: z.string().url().optional(),
-  R2_REGION: z.string().default("auto"),
-  R2_PRESIGN_TTL_SECONDS: z.coerce.number().default(900),
+  B2_S3_ENDPOINT: z.string().url().optional(),
+  B2_BUCKET: z.string().min(3).optional(),
+  B2_KEY_ID: z.string().min(3).optional(),
+  B2_APPLICATION_KEY: z.string().min(8).optional(),
+  B2_PUBLIC_BASE_URL: z.string().url().optional(),
+  B2_REGION: z.string().optional(),
+  B2_PRESIGN_TTL_SECONDS: z.coerce.number().default(900),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

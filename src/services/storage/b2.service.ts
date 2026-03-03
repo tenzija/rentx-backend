@@ -38,18 +38,34 @@ function toAmzDate(date: Date): { amzDate: string; dateStamp: string } {
   return { amzDate: iso, dateStamp };
 }
 
-function ensureR2Config() {
+function ensureB2Config() {
   const missing = [
-    ["R2_S3_ENDPOINT", env.R2_S3_ENDPOINT],
-    ["R2_BUCKET", env.R2_BUCKET],
-    ["R2_ACCESS_KEY_ID", env.R2_ACCESS_KEY_ID],
-    ["R2_SECRET_ACCESS_KEY", env.R2_SECRET_ACCESS_KEY],
-    ["R2_PUBLIC_BASE_URL", env.R2_PUBLIC_BASE_URL],
+    ["B2_S3_ENDPOINT", env.B2_S3_ENDPOINT],
+    ["B2_BUCKET", env.B2_BUCKET],
+    ["B2_KEY_ID", env.B2_KEY_ID],
+    ["B2_APPLICATION_KEY", env.B2_APPLICATION_KEY],
+    ["B2_PUBLIC_BASE_URL", env.B2_PUBLIC_BASE_URL],
   ].filter(([, value]) => !value).map(([name]) => name);
 
   if (missing.length > 0) {
-    throw new ApiError(500, "R2 is not configured", { missing });
+    throw new ApiError(500, "Backblaze B2 is not configured", { missing });
   }
+}
+
+function resolveB2Region(endpointHost: string): string {
+  if (env.B2_REGION && env.B2_REGION.trim().length > 0) {
+    return env.B2_REGION.trim();
+  }
+
+  const hostMatch = endpointHost.match(/^s3\.([a-z0-9-]+)\.backblazeb2\.com$/i);
+  if (hostMatch) {
+    return hostMatch[1];
+  }
+
+  throw new ApiError(500, "B2 region is not configured", {
+    missing: ["B2_REGION"],
+    hint: "Set B2_REGION or use endpoint format https://s3.<region>.backblazeb2.com",
+  });
 }
 
 function getSigningKey(secretAccessKey: string, dateStamp: string, region: string): Buffer {
@@ -82,8 +98,8 @@ function ensureAllowedContentType(contentType: string) {
 }
 
 export function isValidServiceImageUrl(urlString: string): boolean {
-  if (!env.R2_PUBLIC_BASE_URL) return false;
-  const base = trimTrailingSlash(env.R2_PUBLIC_BASE_URL);
+  if (!env.B2_PUBLIC_BASE_URL) return false;
+  const base = trimTrailingSlash(env.B2_PUBLIC_BASE_URL);
   return urlString.startsWith(`${base}/services/`);
 }
 
@@ -91,26 +107,27 @@ export function createServiceImageUploadPresign(params: {
   contentType: string;
   keyPrefix?: string;
 }) {
-  ensureR2Config();
+  ensureB2Config();
   ensureAllowedContentType(params.contentType);
 
   const now = new Date();
   const { amzDate, dateStamp } = toAmzDate(now);
 
-  const endpoint = trimTrailingSlash(env.R2_S3_ENDPOINT!);
+  const endpoint = trimTrailingSlash(env.B2_S3_ENDPOINT!);
   const endpointUrl = new URL(endpoint);
   const host = endpointUrl.host;
+  const region = resolveB2Region(host);
 
   const prefix = params.keyPrefix?.trim().replace(/^\/+|\/+$/g, "") || "services";
   const objectKey = `${prefix}/${Date.now()}-${uuidv4()}${extensionForContentType(params.contentType)}`;
 
-  const canonicalUri = `/${encodePath(env.R2_BUCKET!)}/${encodePath(objectKey)}`;
-  const expiresSeconds = Math.min(Math.max(env.R2_PRESIGN_TTL_SECONDS, 60), 3600);
-  const credentialScope = `${dateStamp}/${env.R2_REGION}/s3/aws4_request`;
+  const canonicalUri = `/${encodePath(env.B2_BUCKET!)}/${encodePath(objectKey)}`;
+  const expiresSeconds = Math.min(Math.max(env.B2_PRESIGN_TTL_SECONDS, 60), 3600);
+  const credentialScope = `${dateStamp}/${region}/s3/aws4_request`;
 
   const queryParams: Record<string, string> = {
     "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
-    "X-Amz-Credential": `${env.R2_ACCESS_KEY_ID!}/${credentialScope}`,
+    "X-Amz-Credential": `${env.B2_KEY_ID!}/${credentialScope}`,
     "X-Amz-Date": amzDate,
     "X-Amz-Expires": String(expiresSeconds),
     "X-Amz-SignedHeaders": "host",
@@ -136,14 +153,14 @@ export function createServiceImageUploadPresign(params: {
     sha256Hex(canonicalRequest),
   ].join("\n");
 
-  const signingKey = getSigningKey(env.R2_SECRET_ACCESS_KEY!, dateStamp, env.R2_REGION);
+  const signingKey = getSigningKey(env.B2_APPLICATION_KEY!, dateStamp, region);
   const signature = hmacSha256(signingKey, stringToSign).toString("hex");
   const signedQuery = `${canonicalQueryString}&X-Amz-Signature=${signature}`;
 
   return {
     key: objectKey,
     uploadUrl: `${endpoint}${canonicalUri}?${signedQuery}`,
-    publicUrl: `${trimTrailingSlash(env.R2_PUBLIC_BASE_URL!)}/${objectKey}`,
+    publicUrl: `${trimTrailingSlash(env.B2_PUBLIC_BASE_URL!)}/${objectKey}`,
     method: "PUT" as const,
     requiredHeaders: {
       "Content-Type": params.contentType,
