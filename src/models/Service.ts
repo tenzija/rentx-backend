@@ -21,7 +21,7 @@ const ServiceSchema = new mongoose.Schema(
 
     providerAddress: { type: String, required: true }, // payout address in marketplace pending[]
 
-    images: { type: [String], default: [] },
+    images: { type: [String], default: [] }, // stores B2 object keys (for example "services/1234-uuid.jpg")
 
     pricing: { type: [PricingSchema], default: [] },
 
