@@ -76,3 +76,26 @@ Run:
 ```bash
 npm run smoke:service-image-upload
 ```
+
+## `get-service-image-view-urls.mjs`
+
+Purpose:
+
+- Calls `POST /api/services/images/view-urls`
+- Returns fresh signed GET URLs for specific image keys
+
+Defaults:
+
+- Includes the two known test keys:
+  - `services/1772572057343-422bd847-a723-40fb-bedb-c9b918c71827.png`
+  - `services/1772572258359-c4e54dca-7cb6-43d6-bc69-2da4f3b2499f.png`
+
+Optional Environment:
+
+- `SERVICE_IMAGE_KEYS` comma-separated key list (overrides defaults)
+
+Run:
+
+```bash
+npm run images:view-urls
+```
