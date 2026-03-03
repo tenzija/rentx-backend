@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.build.json",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "smoke:service-image-upload": "node scripts/smoke-service-image-upload.mjs"
   },
   "repository": {
     "type": "git",
