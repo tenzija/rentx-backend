@@ -341,13 +341,6 @@ export function realChainXEcdPartnershipTemplate() {
                 <tr>
                   <td class="hero-col-left">
                     <div class="hero-copy">
-                      <img
-                        src="https://portal.realchainx.net/images/realchainx-nft-universal.svg"
-                        width="360"
-                        alt=""
-                        aria-hidden="true"
-                        class="hero-bg-art"
-                      />
                       <div class="hero-logo-fallback" aria-hidden="true">
                         <div class="hero-logo-title">RealChainX</div>
                         <div class="hero-logo-subtitle">NFT Ledger</div>
