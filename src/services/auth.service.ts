@@ -109,15 +109,42 @@ export async function getUserFromRefreshToken(refreshTokenRaw: string) {
 export async function updateProfileByUserId(params: {
   userId: string;
   wallet_address?: string | null;
+  currentPassword?: string;
+  newPassword?: string;
 }) {
   const user = await UserModel.findById(params.userId);
   if (!user) throw new ApiError(404, "User not found");
+
+  const wantsPasswordUpdate = params.currentPassword !== undefined || params.newPassword !== undefined;
+  let passwordChanged = false;
+
+  if (wantsPasswordUpdate) {
+    if (!params.currentPassword || !params.newPassword) {
+      throw new ApiError(400, "currentPassword and newPassword are required together");
+    }
+
+    const currentPasswordMatches = await bcrypt.compare(params.currentPassword, user.passwordHash);
+    if (!currentPasswordMatches) throw new ApiError(400, "Current password is incorrect");
+
+    const newPasswordMatchesCurrent = await bcrypt.compare(params.newPassword, user.passwordHash);
+    if (newPasswordMatchesCurrent) {
+      throw new ApiError(400, "New password must be different from current password");
+    }
+
+    user.passwordHash = await bcrypt.hash(params.newPassword, 12);
+    passwordChanged = true;
+  }
 
   if (params.wallet_address !== undefined) {
     user.wallet_address = params.wallet_address?.trim() || null;
   }
 
   await user.save();
+
+  if (passwordChanged) {
+    await RefreshTokenModel.updateMany({ userId: user._id, revokedAt: null }, { $set: { revokedAt: new Date() } });
+  }
+
   return user;
 }
 
