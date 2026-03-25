@@ -14,6 +14,15 @@ const pricingItemSchema = z.object({
   amountPerUnit: z.string().regex(/^\d+$/),
 });
 
+const serviceAddressSchema = z.object({
+  street: z.string().trim().min(2).max(120),
+  houseNumber: z.string().trim().min(1).max(32),
+  city: z.string().trim().min(2).max(120).optional(),
+  state: z.string().trim().min(2).max(120).optional(),
+  postalCode: z.string().trim().min(2).max(20).optional(),
+  country: z.string().trim().min(2).max(120).optional(),
+});
+
 const allowedImageContentTypes = ["image/jpeg", "image/png", "image/webp"] as const;
 const imageRefSchema = z.string().min(1).max(2048);
 
@@ -22,6 +31,7 @@ const createServiceBodySchema = z.object({
   title: z.string().min(3),
   description: z.string().min(10),
   providerAddress: z.string().regex(ADDRESS),
+  address: serviceAddressSchema,
   pricing: z.array(pricingItemSchema).min(1),
   published: z.boolean().optional(),
   imageKeys: z.array(imageRefSchema).max(8).optional(),
@@ -74,6 +84,7 @@ servicesRoutes.patch(
       title: z.string().min(3).optional(),
       description: z.string().min(10).optional(),
       providerAddress: z.string().regex(ADDRESS).optional(),
+      address: serviceAddressSchema.optional(),
       pricing: z.array(pricingItemSchema).min(1).optional(),
       published: z.boolean().optional(),
       imageKeys: z.array(imageRefSchema).max(8).optional(),
