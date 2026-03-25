@@ -30,7 +30,7 @@ This directory contains the Express API implementation.
 - Email verification workflow
 - Login with JWT access token + rotating refresh token
 - Password reset via email token
-- Profile update (`wallet_address`)
+- Profile update (`wallet_address` + authenticated password change)
 
 ### Quotes (`services/quotes/quotes.service.ts`)
 

@@ -89,6 +89,8 @@ export const updateMe = asyncHandler(async (req: Request, res: Response) => {
   const user = await Auth.updateProfileByUserId({
     userId: req.auth.userId,
     wallet_address: req.body.wallet_address,
+    currentPassword: req.body.currentPassword,
+    newPassword: req.body.newPassword,
   });
 
   res.json({
