@@ -58,7 +58,7 @@ This directory contains the Express API implementation.
 
 - `User`: account, role, verification and reset token state
 - `RefreshToken`: hashed rotating refresh sessions
-- `Service`: publishable service listing + token-denominated pricing
+- `Service`: publishable service listing + token-denominated pricing + geocoded address coordinates
 - `Booking`: off-chain booking record per line item
 - `Quote`: signed quote envelope + line items + usage fields
 

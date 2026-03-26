@@ -8,6 +8,49 @@ import {
   createServiceImageViewPresign,
   normalizeServiceImageKey,
 } from "../services/storage/b2.service.js";
+import { geocodeAddress } from "../services/geocoding.service.js";
+
+function asFiniteNumber(value: unknown): number | undefined {
+  if (typeof value !== "number") return undefined;
+  if (!Number.isFinite(value)) return undefined;
+  return value;
+}
+
+function getMapCoordinates(service: any): {
+  latitude: number | undefined;
+  longitude: number | undefined;
+  coordinates: [number, number] | undefined;
+} {
+  const schemaLatitude = asFiniteNumber(service.latitude);
+  const schemaLongitude = asFiniteNumber(service.longitude);
+
+  let coordinates: [number, number] | undefined;
+  if (Array.isArray(service.coordinates) && service.coordinates.length === 2) {
+    const longitude = asFiniteNumber(Number(service.coordinates[0]));
+    const latitude = asFiniteNumber(Number(service.coordinates[1]));
+
+    if (
+      longitude !== undefined &&
+      longitude >= -180 &&
+      longitude <= 180 &&
+      latitude !== undefined &&
+      latitude >= -90 &&
+      latitude <= 90
+    ) {
+      coordinates = [longitude, latitude];
+    }
+  }
+
+  if (!coordinates && schemaLatitude !== undefined && schemaLongitude !== undefined) {
+    coordinates = [schemaLongitude, schemaLatitude];
+  }
+
+  return {
+    latitude: schemaLatitude ?? coordinates?.[1],
+    longitude: schemaLongitude ?? coordinates?.[0],
+    coordinates,
+  };
+}
 
 function toSignedImageResponse(input: any) {
   const service = typeof input.toObject === "function" ? input.toObject() : input;
@@ -19,7 +62,19 @@ function toSignedImageResponse(input: any) {
 
   const imageViews = imageKeys.map((key: string) => createServiceImageViewPresign({ key }));
   const images = imageViews.map((item: { viewUrl: string }) => item.viewUrl);
-  return { ...service, imageKeys, images, imageViews };
+  const { latitude, longitude, coordinates } = getMapCoordinates(service);
+
+  return {
+    ...service,
+    latitude,
+    longitude,
+    lat: latitude,
+    lng: longitude,
+    coordinates,
+    imageKeys,
+    images,
+    imageViews,
+  };
 }
 
 function getImageKeysFromBody(body: any): string[] {
@@ -61,10 +116,12 @@ export const refreshServiceImageViewUrls = asyncHandler(async (req: Request, res
 
 export const createService = asyncHandler(async (req: Request, res: Response) => {
   if (!req.auth) throw new ApiError(401, "Unauthorized");
-  const { serviceType, title, description, providerAddress, pricing, published } = req.body;
+  const { serviceType, title, description, providerAddress, pricing, published, address } = req.body;
   const imageKeys = getImageKeysFromBody(req.body);
 
   if (!ethers.isAddress(providerAddress)) throw new ApiError(400, "Invalid providerAddress");
+
+  const geocoded = await geocodeAddress(address);
 
   const created = await ServiceModel.create({
     createdBy: req.auth.userId,
@@ -72,6 +129,19 @@ export const createService = asyncHandler(async (req: Request, res: Response) =>
     title,
     description,
     providerAddress,
+    address: {
+      street: geocoded.street,
+      houseNumber: geocoded.houseNumber,
+      city: geocoded.city,
+      state: geocoded.state,
+      postalCode: geocoded.postalCode,
+      country: geocoded.country,
+      formatted: geocoded.formatted,
+    },
+    latitude: geocoded.latitude,
+    longitude: geocoded.longitude,
+    coordinates: geocoded.coordinates,
+    geocodedAt: geocoded.geocodedAt,
     pricing,
     published: Boolean(published),
     images: imageKeys,
@@ -113,7 +183,7 @@ export const updateService = asyncHandler(async (req: Request, res: Response) =>
   const isAdmin = req.auth.role === "ADMIN";
   if (!isOwner && !isAdmin) throw new ApiError(403, "Forbidden");
 
-  const { serviceType, title, description, providerAddress, pricing, published } = req.body;
+  const { serviceType, title, description, providerAddress, pricing, published, address } = req.body;
 
   if (providerAddress !== undefined && !ethers.isAddress(providerAddress)) {
     throw new ApiError(400, "Invalid providerAddress");
@@ -123,6 +193,22 @@ export const updateService = asyncHandler(async (req: Request, res: Response) =>
   if (title !== undefined) svc.title = title;
   if (description !== undefined) svc.description = description;
   if (providerAddress !== undefined) svc.providerAddress = providerAddress;
+  if (address !== undefined) {
+    const geocoded = await geocodeAddress(address);
+    svc.address = {
+      street: geocoded.street,
+      houseNumber: geocoded.houseNumber,
+      city: geocoded.city,
+      state: geocoded.state,
+      postalCode: geocoded.postalCode,
+      country: geocoded.country,
+      formatted: geocoded.formatted,
+    };
+    svc.latitude = geocoded.latitude;
+    svc.longitude = geocoded.longitude;
+    svc.coordinates = geocoded.coordinates;
+    svc.geocodedAt = geocoded.geocodedAt;
+  }
   if (pricing !== undefined) svc.pricing = pricing;
   if (published !== undefined) svc.published = published;
   if (req.body.imageKeys !== undefined || req.body.images !== undefined) {

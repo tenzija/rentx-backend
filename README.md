@@ -111,6 +111,12 @@ See `.env.example` for all values. Core variables:
 - `B2_REGION` (optional; inferred from endpoint when omitted)
 - `B2_PRESIGN_TTL_SECONDS` (default `900`)
 
+### Geocoding (Service Address -> Coordinates)
+
+- `GEOCODING_BASE_URL` (default `https://nominatim.openstreetmap.org`)
+- `GEOCODING_USER_AGENT` (default `rentx-backend/1.0`)
+- `GEOCODING_TIMEOUT_MS` (default `6000`)
+
 ## Available Scripts
 
 - `npm run dev` start API with `tsx watch`
@@ -161,8 +167,16 @@ Main route groups:
   - Returns fresh signed GET URLs for only the provided keys (for selective URL refresh in UI)
 - `POST /api/services` (auth + role: `CLIENT` or `ADMIN`)
   - Content type: `application/json`
+  - Address is required and geocoded server-side (no direct coordinate input needed):
+    - `address.street`
+    - `address.houseNumber`
+    - Optional: `address.city`, `address.state`, `address.postalCode`, `address.country`
   - Send `imageKeys` (preferred) or `images` as array of uploaded object keys (max 8)
   - Service read endpoints return:
+    - `address`: normalized/geocoded address object
+    - `latitude` + `longitude`
+    - `lat` + `lng` aliases
+    - `coordinates`: `[longitude, latitude]`
     - `imageKeys`: stored object keys
     - `images`: signed URL array
     - `imageViews`: signed URL entries with `key`, `viewUrl`, `expiresInSeconds`, `expiresAt`
