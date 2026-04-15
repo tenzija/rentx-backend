@@ -20,16 +20,62 @@ export function waitlistJoinedTemplate() {
   };
 }
 
-export function realChainXEcdPartnershipTemplate() {
+function escapeHtml(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+type RealChainXPartnershipTemplateParams = {
+  subject: string;
+  contactEmail: string;
+  body?: RealChainXPartnershipTemplateBody;
+};
+
+type RealChainXPartnershipTemplateBody = {
+  greeting: string;
+  paragraphs: string[];
+  signoff: string;
+  signature: string;
+};
+
+const DEFAULT_REALCHAINX_PARTNERSHIP_BODY: RealChainXPartnershipTemplateBody = {
+  greeting: "Postovani,",
+  paragraphs: [
+    "Zelim da vam predstavim novu aplikaciju koja povezuje trziste nekretnina i kripto valute, sa ciljem da unapredi nacin kupovine, prodaje i promocije nekretnina u savremenom digitalnom okruzenju.",
+    "Nasa platforma je osmisljena da klijentima omoguci jednostavniji, brzi i moderniji pristup realizaciji transakcija, uz koriscenje tehnoloskih resenja koja postaju standard poslovanja u 21. veku. Pored same podrske pri transakcijama, aplikacija otvara i nove mogucnosti za prezentaciju i reklamiranje nekretnina, uz primenu savremenih marketinskih pristupa i digitalnih alata koji mogu znacajno povecati vidljivost ponude.",
+    "Vazno je da naglasim da je trenutno u pitanju beta verzija platforme, sto znaci da je sistem u fazi testiranja i daljeg unapredjenja. U ovoj fazi trazimo 100 zainteresovanih klijenata koji bi zeleli da medju prvima isprobaju aplikaciju, testiraju njene funkcionalnosti i svojim sugestijama doprinesu razvoju jos kvalitetnijeg i efikasnijeg resenja.",
+    "Verujemo da ovakav model poslovanja predstavlja pravac u kojem ce se trziste sve vise razvijati u narednom periodu. Zato smatramo da je sada pravi trenutak da se prepoznaju nove prilike, da se na vreme prilagodimo promenama i zauzmemo poziciju medju prvima koji ce imati prednost u koriscenju ovakvih inovacija.",
+    "Ukoliko vas ova ideja zanima i zelite da saznate vise detalja, bice mi zadovoljstvo da odgovorim na sva vasa pitanja. Slobodno mi pisite u terminu koji vam odgovara, a mozemo se dogovoriti i za kratak telefonski razgovor.",
+  ],
+  signoff: "Srdacan pozdrav,",
+  signature: "RealChainX tim.",
+};
+
+export function realChainXPartnershipTemplate({ subject, contactEmail, body }: RealChainXPartnershipTemplateParams) {
+  const resolvedBody = body ?? DEFAULT_REALCHAINX_PARTNERSHIP_BODY;
+  const safeSubject = escapeHtml(subject);
+  const safeContactEmail = escapeHtml(contactEmail);
+  const safeGreeting = escapeHtml(resolvedBody.greeting);
+  const safeParagraphs = resolvedBody.paragraphs.map((paragraph) => escapeHtml(paragraph));
+  const safeSignoff = escapeHtml(resolvedBody.signoff);
+  const safeSignature = escapeHtml(resolvedBody.signature);
+  const htmlBodyParagraphs = safeParagraphs.map((paragraph) => `<p>${paragraph}</p>`).join("\n\n              ");
+  const textBodyParagraphs = resolvedBody.paragraphs.join("\n\n");
+  const mailtoContact = `mailto:${encodeURIComponent(contactEmail)}`;
+
   return {
-    subject: "Poziv za ucesce u beta testiranju nove platforme za nekretnine i kripto transakcije",
+    subject,
     html: `<!DOCTYPE html>
 <html lang="sr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <title>Poziv za ucesce u beta testiranju nove platforme za nekretnine i kripto transakcije</title>
+  <title>${safeSubject}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oxanium:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -307,7 +353,7 @@ export function realChainXEcdPartnershipTemplate() {
                       </div>
                       <div class="hero-copy-content">
                         <span class="eyebrow" style="color:#ffe8a6;">RealChainX</span>
-                        <h1 class="title" style="color:#ffffff;">Poziv za ucesce u beta testiranju nove platforme za nekretnine i kripto transakcije.</h1>
+                        <h1 class="title" style="color:#ffffff;">${safeSubject}</h1>
                         <p class="subtitle" style="color:#f8fafc;"></p>
                       </div>
                     </div>
@@ -319,26 +365,18 @@ export function realChainXEcdPartnershipTemplate() {
 
           <tr>
             <td class="content">
-              <p class="lead">Postovani,</p>
+              <p class="lead">${safeGreeting}</p>
 
-              <p>Zelim da vam predstavim novu aplikaciju koja povezuje trziste nekretnina i kripto valute, sa ciljem da unapredi nacin kupovine, prodaje i promocije nekretnina u savremenom digitalnom okruzenju.</p>
+              ${htmlBodyParagraphs}
 
-              <p>Nasa platforma je osmisljena da klijentima omoguci jednostavniji, brzi i moderniji pristup realizaciji transakcija, uz koriscenje tehnoloskih resenja koja postaju standard poslovanja u 21. veku. Pored same podrske pri transakcijama, aplikacija otvara i nove mogucnosti za prezentaciju i reklamiranje nekretnina, uz primenu savremenih marketinskih pristupa i digitalnih alata koji mogu znacajno povecati vidljivost ponude.</p>
-
-              <p>Vazno je da naglasim da je trenutno u pitanju beta verzija platforme, sto znaci da je sistem u fazi testiranja i daljeg unapredjenja. U ovoj fazi trazimo 100 zainteresovanih klijenata koji bi zeleli da medju prvima isprobaju aplikaciju, testiraju njene funkcionalnosti i svojim sugestijama doprinesu razvoju jos kvalitetnijeg i efikasnijeg resenja.</p>
-
-              <p>Verujemo da ovakav model poslovanja predstavlja pravac u kojem ce se trziste sve vise razvijati u narednom periodu. Zato smatramo da je sada pravi trenutak da se prepoznaju nove prilike, da se na vreme prilagodimo promenama i zauzmemo poziciju medju prvima koji ce imati prednost u koriscenju ovakvih inovacija.</p>
-
-              <p>Ukoliko vas ova ideja zanima i zelite da saznate vise detalja, bice mi zadovoljstvo da odgovorim na sva vasa pitanja. Slobodno mi pisite u terminu koji vam odgovara, a mozemo se dogovoriti i za kratak telefonski razgovor.</p>
-
-              <p class="sig">Srdacan pozdrav,<br />RealChainX tim.</p>
+              <p class="sig">${safeSignoff}<br />${safeSignature}</p>
             </td>
           </tr>
 
           <tr>
             <td class="footer">
               RealChainX | Crypto Real Estate Platform<br />
-              Kontakt: <a href="mailto:partnerships@realchainx.net">partnerships@realchainx.net</a>
+              Kontakt: <a href="${mailtoContact}">${safeContactEmail}</a>
             </td>
           </tr>
         </table>
@@ -348,19 +386,20 @@ export function realChainXEcdPartnershipTemplate() {
 </body>
 </html>
 `,
-    text: `Postovani,
+    text: `${resolvedBody.greeting}
 
-Zelim da vam predstavim novu aplikaciju koja povezuje trziste nekretnina i kripto valute, sa ciljem da unapredi nacin kupovine, prodaje i promocije nekretnina u savremenom digitalnom okruzenju.
+${textBodyParagraphs}
 
-Nasa platforma je osmisljena da klijentima omoguci jednostavniji, brzi i moderniji pristup realizaciji transakcija, uz koriscenje tehnoloskih resenja koja postaju standard poslovanja u 21. veku. Pored same podrske pri transakcijama, aplikacija otvara i nove mogucnosti za prezentaciju i reklamiranje nekretnina, uz primenu savremenih marketinskih pristupa i digitalnih alata koji mogu znacajno povecati vidljivost ponude.
+${resolvedBody.signoff}
+${resolvedBody.signature}
 
-Vazno je da naglasim da je trenutno u pitanju beta verzija platforme, sto znaci da je sistem u fazi testiranja i daljeg unapredjenja. U ovoj fazi trazimo 100 zainteresovanih klijenata koji bi zeleli da medju prvima isprobaju aplikaciju, testiraju njene funkcionalnosti i svojim sugestijama doprinesu razvoju jos kvalitetnijeg i efikasnijeg resenja.
-
-Verujemo da ovakav model poslovanja predstavlja pravac u kojem ce se trziste sve vise razvijati u narednom periodu. Zato smatramo da je sada pravi trenutak da se prepoznaju nove prilike, da se na vreme prilagodimo promenama i zauzmemo poziciju medju prvima koji ce imati prednost u koriscenju ovakvih inovacija.
-
-Ukoliko vas ova ideja zanima i zelite da saznate vise detalja, bice mi zadovoljstvo da odgovorim na sva vasa pitanja. Slobodno mi pisite u terminu koji vam odgovara, a mozemo se dogovoriti i za kratak telefonski razgovor.
-
-Srdacan pozdrav,
-RealChainX tim.`,
+Kontakt: ${contactEmail}`,
   };
+}
+
+export function realChainXEcdPartnershipTemplate() {
+  return realChainXPartnershipTemplate({
+    subject: "Poziv za ucesce u beta testiranju nove platforme za nekretnine i kripto transakcije",
+    contactEmail: "partnerships@realchainx.net",
+  });
 }
