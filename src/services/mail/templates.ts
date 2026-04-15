@@ -22,14 +22,14 @@ export function waitlistJoinedTemplate() {
 
 export function realChainXEcdPartnershipTemplate() {
   return {
-    subject: "RealChainX x ECD.rs | Strateska saradnja",
+    subject: "Poziv za ucesce u beta testiranju nove platforme za nekretnine i kripto transakcije",
     html: `<!DOCTYPE html>
 <html lang="sr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <title>RealChainX x ECD.rs | Strateska saradnja</title>
+  <title>Poziv za ucesce u beta testiranju nove platforme za nekretnine i kripto transakcije</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oxanium:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -183,52 +183,6 @@ export function realChainXEcdPartnershipTemplate() {
       font-weight: 600;
     }
 
-    .focus-box {
-      margin: 18px 0 20px 0;
-      padding: 16px 18px;
-      border: 1px solid rgba(242, 201, 76, 0.35);
-      border-radius: 16px;
-      background: linear-gradient(180deg, rgba(242, 201, 76, 0.09), rgba(242, 201, 76, 0.03));
-    }
-
-    .focus-title {
-      color: #f2c94c;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-
-    .focus-copy {
-      color: #f4f4f5;
-      font-size: 15px;
-      line-height: 1.65;
-    }
-
-    .cta-wrap {
-      margin-top: 22px;
-      margin-bottom: 16px;
-    }
-
-    .cta {
-      display: inline-block;
-      text-decoration: none;
-      background: linear-gradient(135deg, #f2c94c 0%, #c89b2c 100%);
-      color: #0a0a0b;
-      font-size: 14px;
-      line-height: 1;
-      font-weight: 800;
-      border-radius: 999px;
-      padding: 14px 22px;
-    }
-
-    .sig {
-      margin-top: 18px;
-      color: #f3f4f6;
-      font-weight: 600;
-    }
-
     .footer {
       border-top: 1px solid #27272a;
       padding: 18px 30px 24px 30px;
@@ -240,6 +194,12 @@ export function realChainXEcdPartnershipTemplate() {
     .footer a {
       color: #f2c94c;
       text-decoration: none;
+      font-weight: 600;
+    }
+
+    .sig {
+      margin-top: 18px;
+      color: #f3f4f6;
       font-weight: 600;
     }
 
@@ -346,9 +306,9 @@ export function realChainXEcdPartnershipTemplate() {
                         <div class="hero-logo-subtitle">NFT Ledger</div>
                       </div>
                       <div class="hero-copy-content">
-                        <span class="eyebrow" style="color:#ffe8a6;">RealChainX x ECD.rs</span>
-                        <h1 class="title" style="color:#ffffff;">Predlog strateske saradnje u okviru RealChainX platforme</h1>
-                        <p class="subtitle" style="color:#f8fafc;">Model integracije kripto transakcija sa fokusom na sigurnost, transparentnost i regulatornu uskladjenost.</p>
+                        <span class="eyebrow" style="color:#ffe8a6;">RealChainX</span>
+                        <h1 class="title" style="color:#ffffff;">Poziv za ucesce u beta testiranju nove platforme za nekretnine i kripto transakcije.</h1>
+                        <p class="subtitle" style="color:#f8fafc;"></p>
                       </div>
                     </div>
                   </td>
@@ -361,34 +321,23 @@ export function realChainXEcdPartnershipTemplate() {
             <td class="content">
               <p class="lead">Postovani,</p>
 
-              <p>Obracamo Vam se povodom potencijalne strateske saradnje izmedju naseg projekta RealChainX i platforme ECD.rs.</p>
+              <p>Zelim da vam predstavim novu aplikaciju koja povezuje trziste nekretnina i kripto valute, sa ciljem da unapredi nacin kupovine, prodaje i promocije nekretnina u savremenom digitalnom okruzenju.</p>
 
-              <p>RealChainX je u zavrsnoj fazi pripreme platforme koja omogucava kupovinu i rentiranje nekretnina putem kriptovaluta, sa fokusom na trziste Balkana i planiranom ekspanzijom.</p>
+              <p>Nasa platforma je osmisljena da klijentima omoguci jednostavniji, brzi i moderniji pristup realizaciji transakcija, uz koriscenje tehnoloskih resenja koja postaju standard poslovanja u 21. veku. Pored same podrske pri transakcijama, aplikacija otvara i nove mogucnosti za prezentaciju i reklamiranje nekretnina, uz primenu savremenih marketinskih pristupa i digitalnih alata koji mogu znacajno povecati vidljivost ponude.</p>
 
-              <p>S obzirom na Vasu reputaciju, regulatornu uskladjenost i poverenje koje ste izgradili medju korisnicima, smatramo da postoji snazan prostor za model saradnje koji bi doneo dodatnu vrednost i Vasoj platformi i krajnjim korisnicima.</p>
+              <p>Vazno je da naglasim da je trenutno u pitanju beta verzija platforme, sto znaci da je sistem u fazi testiranja i daljeg unapredjenja. U ovoj fazi trazimo 100 zainteresovanih klijenata koji bi zeleli da medju prvima isprobaju aplikaciju, testiraju njene funkcionalnosti i svojim sugestijama doprinesu razvoju jos kvalitetnijeg i efikasnijeg resenja.</p>
 
-              <div class="focus-box">
-                <div class="focus-title">Inicijalna ideja saradnje</div>
-                <div class="focus-copy">Kompletan proces konverzije i realizacije kripto transakcija unutar RealChainX sistema odvijao bi se u saradnji sa Vama, kroz integrisani model koji omogucava sigurnu, transparentnu i regulatorno uskladjenu realizaciju svih uplata.</div>
-              </div>
+              <p>Verujemo da ovakav model poslovanja predstavlja pravac u kojem ce se trziste sve vise razvijati u narednom periodu. Zato smatramo da je sada pravi trenutak da se prepoznaju nove prilike, da se na vreme prilagodimo promenama i zauzmemo poziciju medju prvima koji ce imati prednost u koriscenju ovakvih inovacija.</p>
 
-              <p>Verujemo da bi kratki inicijalni sastanak bio najbolji nacin da predstavimo koncept i razmotrimo potencijal sinergije.</p>
+              <p>Ukoliko vas ova ideja zanima i zelite da saznate vise detalja, bice mi zadovoljstvo da odgovorim na sva vasa pitanja. Slobodno mi pisite u terminu koji vam odgovara, a mozemo se dogovoriti i za kratak telefonski razgovor.</p>
 
-              <p>Da li biste bili otvoreni za 20-minutni online sastanak u narednim danima?</p>
-
-              <div class="cta-wrap">
-                <a class="cta" href="mailto:partnerships@realchainx.net?subject=RealChainX%20x%20ECD.rs%20-%20Online%20sastanak">Predlog termina za sastanak</a>
-              </div>
-
-              <p>Radujemo se Vasem odgovoru.</p>
-              <p class="sig">Srdacno,<br />RealChainX tim</p>
+              <p class="sig">Srdacan pozdrav,<br />RealChainX tim.</p>
             </td>
           </tr>
 
           <tr>
             <td class="footer">
               RealChainX | Crypto Real Estate Platform<br />
-              Ako je potrebno, rado saljemo i tehnicki pregled integracije.<br />
               Kontakt: <a href="mailto:partnerships@realchainx.net">partnerships@realchainx.net</a>
             </td>
           </tr>
@@ -399,7 +348,19 @@ export function realChainXEcdPartnershipTemplate() {
 </body>
 </html>
 `,
-    text:
-      "Postovani, Obracamo Vam se povodom potencijalne strateske saradnje izmedju naseg projekta RealChainX i platforme ECD.rs. Da li biste bili otvoreni za 20-minutni online sastanak u narednim danima? Kontakt: partnerships@realchainx.net",
+    text: `Postovani,
+
+Zelim da vam predstavim novu aplikaciju koja povezuje trziste nekretnina i kripto valute, sa ciljem da unapredi nacin kupovine, prodaje i promocije nekretnina u savremenom digitalnom okruzenju.
+
+Nasa platforma je osmisljena da klijentima omoguci jednostavniji, brzi i moderniji pristup realizaciji transakcija, uz koriscenje tehnoloskih resenja koja postaju standard poslovanja u 21. veku. Pored same podrske pri transakcijama, aplikacija otvara i nove mogucnosti za prezentaciju i reklamiranje nekretnina, uz primenu savremenih marketinskih pristupa i digitalnih alata koji mogu znacajno povecati vidljivost ponude.
+
+Vazno je da naglasim da je trenutno u pitanju beta verzija platforme, sto znaci da je sistem u fazi testiranja i daljeg unapredjenja. U ovoj fazi trazimo 100 zainteresovanih klijenata koji bi zeleli da medju prvima isprobaju aplikaciju, testiraju njene funkcionalnosti i svojim sugestijama doprinesu razvoju jos kvalitetnijeg i efikasnijeg resenja.
+
+Verujemo da ovakav model poslovanja predstavlja pravac u kojem ce se trziste sve vise razvijati u narednom periodu. Zato smatramo da je sada pravi trenutak da se prepoznaju nove prilike, da se na vreme prilagodimo promenama i zauzmemo poziciju medju prvima koji ce imati prednost u koriscenju ovakvih inovacija.
+
+Ukoliko vas ova ideja zanima i zelite da saznate vise detalja, bice mi zadovoljstvo da odgovorim na sva vasa pitanja. Slobodno mi pisite u terminu koji vam odgovara, a mozemo se dogovoriti i za kratak telefonski razgovor.
+
+Srdacan pozdrav,
+RealChainX tim.`,
   };
 }
